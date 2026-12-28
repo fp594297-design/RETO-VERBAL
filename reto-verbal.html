@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reto Verbal: Regulares e Irregulares</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --ink: #182032;
+      --muted: #5a667d;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --border: #dbe2ee;
+      --accent: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 28px auto;
+      padding: 0 16px 48px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a, #0f766e);
+      color: #fff;
+      padding: 24px 26px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    .hero p { margin: 0; opacity: 0.92; font-size: 0.98rem; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: transform 0.05s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-ghost { background: #e8eef9; color: var(--ink); }
+    .btn-ghost:hover { background: #dce5f5; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #1e40af;
+    }
+    .tag.tense { background: #ccfbf1; color: #115e59; }
+    .prompt { font-size: 1.12rem; font-weight: 600; margin: 6px 0 14px; }
+    .choices { display: grid; gap: 8px; }
+    .choice-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.96rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    .choice-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .choice-btn.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+    .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.98rem;
+    }
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); color: var(--ok); }
+    .feedback.bad { background: var(--bad-bg); color: var(--bad); }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 18px;
+      gap: 10px;
+    }
+    .guide {
+      margin-top: 22px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .guide code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--ink);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Reto Verbal: Regulares e Irregulares</h1>
+      <p>Practica Presente, Pretérito (Pasado simple), Futuro y Condicional en 12 retos interactivos.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="stats">
+        <span class="pill" id="progressPill">Reto 1 / 12</span>
+        <span class="pill" id="scorePill">Puntos: 0</span>
+        <span class="pill" id="streakPill">Racha: 0</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-ghost" id="shareBtn" type="button">Copiar enlace del reto</button>
+        <button class="btn btn-ghost" id="resetBtn" type="button">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="card" id="quizCard"></div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" id="prevBtn" type="button">Anterior</button>
+      <button class="btn btn-primary" id="nextBtn" type="button">Siguiente reto</button>
+    </div>
+
+    <div class="card guide">
+      <strong>Cómo compartir esta actividad:</strong>
+      <p style="margin:6px 0 0;">
+        Si subes este archivo <code>reto-verbal.html</code> a GitHub Pages, Netlify, Vercel o Google Drive/LMS,
+        el botón <em>Copiar enlace del reto</em> guarda el progreso y el modo en el hash de la URL (<code>#r=...</code>)
+        para compartir un punto exacto o retomar tu avance.
+      </p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Enlace copiado</div>
+
+  <script>
+    const QUESTIONS = [
+      { id: 0, verb: "caminar", type: "Regular", tense: "Presente", mode: "mcq",
+        prompt: "Ella _____ por el parque cada mañana.",
+        options: ["camina", "caminó", "caminará", "caminaría"], answer: 0,
+        tip: "Verbo regular (-ar) en Presente, 3.ª persona singular: camin- + -a." },
+      { id: 1, verb: "ir", type: "Irregular", tense: "Pretérito", mode: "mcq",
+        prompt: "Ayer nosotros _____ al museo de ciencia.",
+        options: ["íbamos", "fuimos", "iremos", "iríamos"], answer: 1,
+        tip: "En Pretérito indefinido, 'ir' cambia de raíz por completo: fuimos." },
+      { id: 2, verb: "escribir", type: "Regular", tense: "Futuro", mode: "input",
+        prompt: "Completa (yo, Futuro): Mañana yo _____ la carta final.",
+        answer: "escribiré",
+        tip: "El Futuro simple regular se forma sobre el infinitivo completo: escribir + é." },
+      { id: 3, verb: "tener", type: "Irregular", tense: "Condicional", mode: "mcq",
+        prompt: "Si lloviera, yo _____ más cuidado al manejar.",
+        options: ["tendré", "tuve", "tendría", "tengo"], answer: 2,
+        tip: "Raíz irregular de futuro/condicional: tendr- + -ía." },
+      { id: 4, verb: "comer", type: "Regular", tense: "Pretérito", mode: "mcq",
+        prompt: "Tú _____ toda la pizza antes de que llegaran.",
+        options: ["comes", "comiste", "comerás", "comerías"], answer: 1,
+        tip: "Regular (-er) en Pretérito indefinido, 2.ª persona singular: comiste." },
+      { id: 5, verb: "hacer", type: "Irregular", tense: "Futuro", mode: "input",
+        prompt: "Completa (ellos, Futuro): Ellos _____ el proyecto en equipo.",
+        answer: "harán",
+        tip: "Raíz irregular de 'hacer' en Futuro/Condicional: har- + -án." },
+      { id: 6, verb: "cantar", type: "Regular", tense: "Condicional", mode: "mcq",
+        prompt: "Nosotros _____ en el coro si tuviéramos tiempo.",
+        options: ["cantamos", "cantamos (pasado)", "cantaríamos", "cantaremos"], answer: 2,
+        tip: "Condicional regular: infinitivo (cantar) + -íamos." },
+      { id: 7, verb: "decir", type: "Irregular", tense: "Presente", mode: "mcq",
+        prompt: "Yo siempre _____ la verdad en clase.",
+        options: ["debo", "digo", "dije", "diré"], answer: 1,
+        tip: "Verbo irregular con diptongo/cambio en 1.ª persona del Presente: digo." },
+      { id: 8, verb: "poder", type: "Irregular", tense: "Pretérito", mode: "input",
+        prompt: "Completa (ella, Pretérito): Ella no _____ asistir ayer.",
+        answer: "pudo",
+        tip: "Raíz fuerte irregular de 'poder' en Pretérito: pud- + -o." },
+      { id: 9, verb: "vivir", type: "Regular", tense: "Presente", mode: "mcq",
+        prompt: "Ustedes _____ muy cerca de la estación.",
+        options: ["viven", "vivieron", "vivirán", "vivirían"], answer: 0,
+        tip: "Regular (-ir) en Presente: viven." },
+      { id: 10, verb: "saber", type: "Irregular", tense: "Condicional", mode: "mcq",
+        prompt: "¿Tú _____ responder esa pregunta sin notas?",
+        options: ["sabrás", "supiste", "sabrías", "sabes"], answer: 2,
+        tip: "Raíz irregular sabr- + terminación de condicional -ías." },
+      { id: 11, verb: "estudiar", type: "Regular", tense: "Futuro", mode: "input",
+        prompt: "Completa (nosotros, Futuro): El lunes nosotros _____ para el examen.",
+        answer: "estudiaremos",
+        tip: "Futuro regular: estudiar + emos." }
+    ];
+
+    const state = {
+      index: 0,
+      score: 0,
+      streak: 0,
+      answered: {}
+    };
+
+    function norm(s) {
+      return s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function loadHash() {
+      try {
+        const m = location.hash.match(/r=([^&]+)/);
+        if (!m) return;
+        const parsed = JSON.parse(atob(decodeURIComponent(m[1])));
+        if (typeof parsed.i === "number") state.index = Math.max(0, Math.min(QUESTIONS.length - 1, parsed.i));
+        if (typeof parsed.s === "number") state.score = parsed.s;
+        if (parsed.a && typeof parsed.a === "object") state.answered = parsed.a;
+      } catch (_) {}
+    }
+
+    function saveHash() {
+      const payload = btoa(JSON.stringify({ i: state.index, s: state.score, a: state.answered }));
+      history.replaceState(null, "", "#r=" + encodeURIComponent(payload));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    function render() {
+      const q = QUESTIONS[state.index];
+      const prev = state.answered[q.id];
+      document.getElementById("progressPill").textContent = `Reto ${state.index + 1} / ${QUESTIONS.length}`;
+      document.getElementById("scorePill").textContent = `Puntos: ${state.score}`;
+      document.getElementById("streakPill").textContent = `Racha: ${state.streak}`;
+
+      let bodyHtml = "";
+      if (q.mode === "mcq") {
+        bodyHtml = `<div class="choices">` + q.options.map((opt, idx) => {
+          let cls = "choice-btn";
+          if (prev) {
+            if (idx === q.answer) cls += " correct";
+            else if (idx === prev.choice && !prev.correct) cls += " wrong";
+          }
+          return `<button class="${cls}" data-idx="${idx}" ${prev ? "disabled" : ""}>${opt}</button>`;
+        }).join("") + `</div>`;
+      } else {
+        const val = prev ? prev.value : "";
+        bodyHtml = `
+          <div class="input-row">
+            <input type="text" id="ansInput" placeholder="Escribe la conjugación..." value="${val}" ${prev ? "disabled" : ""} />
+            <button class="btn btn-primary" id="checkBtn" type="button" ${prev ? "disabled" : ""}>Comprobar</button>
+          </div>`;
+      }
+
+      const fbClass = prev ? (prev.correct ? "feedback show ok" : "feedback show bad") : "feedback";
+      const fbText = prev
+        ? (prev.correct ? `¡Correcto! ${q.tip}` : `Revisa: respuesta esperada "${q.mode === "mcq" ? q.options[q.answer] : q.answer}". ${q.tip}`)
+        : "";
+
+      document.getElementById("quizCard").innerHTML = `
+        <div class="meta">
+          <span class="tag">Verbo: ${q.verb} (${q.type})</span>
+          <span class="tag tense">${q.tense}</span>
+        </div>
+        <div class="prompt">${q.prompt}</div>
+        ${bodyHtml}
+        <div class="${fbClass}">${fbText}</div>
+      `;
+
+      document.querySelectorAll(".choice-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          const ok = idx === q.answer;
+          state.answered[q.id] = { choice: idx, correct: ok };
+          if (ok) { state.score += 10; state.streak += 1; } else { state.streak = 0; }
+          saveHash();
+          render();
+        });
+      });
+
+      const checkBtn = document.getElementById("checkBtn");
+      if (checkBtn) {
+        checkBtn.addEventListener("click", () => {
+          const raw = document.getElementById("ansInput").value;
+          const ok = norm(raw) === norm(q.answer);
+          state.answered[q.id] = { value: raw, correct: ok };
+          if (ok) { state.score += 10; state.streak += 1; } else { state.streak = 0; }
+          saveHash();
+          render();
+        });
+      }
+
+      document.getElementById("prevBtn").disabled = state.index === 0;
+      document.getElementById("nextBtn").textContent = state.index === QUESTIONS.length - 1 ? "Ver resumen" : "Siguiente reto";
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (state.index > 0) { state.index -= 1; saveHash(); render(); }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (state.index < QUESTIONS.length - 1) {
+        state.index += 1; saveHash(); render();
+      } else {
+        const total = Object.values(state.answered).filter(x => x.correct).length;
+        document.getElementById("quizCard").innerHTML = `
+          <h2>¡Actividad completada!</h2>
+          <p>Acertaste <strong>${total} de ${QUESTIONS.length}</strong> retos y acumulaste <strong>${state.score} puntos</strong>.</p>
+          <p style="color:var(--muted);">Usa <em>Reiniciar</em> para volver a intentarlo o <em>Copiar enlace del reto</em> para compartir tu resultado.</p>
+        `;
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.index = 0; state.score = 0; state.streak = 0; state.answered = {};
+      history.replaceState(null, "", location.pathname + location.search);
+      render();
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      saveHash();
+      try {
+        await navigator.clipboard.writeText(location.href);
+        showToast("Enlace copiado al portapapeles");
+      } catch (_) {
+        showToast("Copia la URL desde la barra del navegador");
+      }
+    });
+
+    loadHash();
+    render();
+  </script>
+</body>
+</html>
